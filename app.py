@@ -1,8 +1,3 @@
-"""JSONIQ: Flask application and API routes.
-
-Submitted JSON is processed in memory for the duration of the request and is
-never written to disk, logged, or stored.
-"""
 import logging
 import os
 
