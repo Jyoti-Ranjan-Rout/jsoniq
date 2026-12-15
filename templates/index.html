@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JSONIQ: JSON formatter and validator</title>
+  <meta name="description" content="Format, validate and minify JSON with exact line and column error reports. Your JSON is never stored.">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2317171b'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='%238a92ff' font-family='monospace' font-weight='700'%3E%7B%7D%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</head>
+<body data-mode="formatter" data-max-bytes="{{ max_bytes }}">
+  <svg class="sprite" width="0" height="0" aria-hidden="true">
+    <symbol id="i-github" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
+    <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  </svg>
+
+  <a class="skip" href="#workspace">Skip to editor</a>
+
+  <header class="site-header">
+    <div class="container header-row">
+      <a class="brand" href="/" aria-label="JSONIQ home">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4C6.5 4 6.5 6 6.5 8.5S6.5 11 4 12c2.5 1 2.5 1.5 2.5 3.5S6.5 20 9 20M15 4c2.5 0 2.5 2 2.5 4.5S17.5 11 20 12c-2.5 1-2.5 1.5-2.5 3.5S17.5 20 15 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="brand-name">JSONIQ</span>
+      </a>
+      <nav id="mainNav" class="nav" aria-label="Main">
+        <button type="button" class="nav-link" data-mode="formatter" aria-current="page">Formatter</button>
+        <button type="button" class="nav-link" data-mode="validator">Validator</button>
+        <a class="nav-link" href="#about">About</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" id="themeToggle" class="icon-btn" aria-label="Toggle light and dark theme"><svg width="18" height="18"><use href="#i-sun"/></svg></button>
+        <a class="icon-btn" href="{{ github_url }}" target="_blank" rel="noopener noreferrer" aria-label="JSONIQ on GitHub"><svg width="18" height="18"><use href="#i-github"/></svg></a>
+        <button type="button" id="navToggle" class="icon-btn nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="workspace">
+    <section class="toolbar" aria-label="Actions and options">
+      <div class="actions">
+        <button type="button" id="formatBtn" class="btn primary" title="Ctrl + Enter">Format JSON <kbd>Ctrl ↵</kbd></button>
+        <button type="button" id="validateBtn" class="btn">Validate JSON</button>
+        <button type="button" id="minifyBtn" class="btn">Minify JSON</button>
+        <button type="button" id="clearAllBtn" class="btn">Clear All</button>
+      </div>
+      <div class="options">
+        <label class="field">Indent
+          <select id="indentSelect">
+            <option value="2">2 spaces</option>
+            <option value="4">4 spaces</option>
+            <option value="tab">Tab</option>
+            <option value="custom">Custom…</option>
+          </select>
+        </label>
+        <label class="field" id="customIndentWrap" hidden>Spaces
+          <input type="number" id="customIndent" min="1" max="8" value="3">
+        </label>
+        <label class="check"><input type="checkbox" id="sortKeys"> Sort keys</label>
+        <label class="check"><input type="checkbox" id="autoFormat" checked> Auto format</label>
+        <span id="statusPill" class="pill idle" role="status" aria-live="polite">Empty</span>
+      </div>
+    </section>
+
+    <section class="workspace" aria-label="Editor">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Input</h2>
+          <div class="tools">
+            <button type="button" id="pasteBtn" class="tool">Paste</button>
+            <button type="button" id="uploadBtn" class="tool">Upload .json</button>
+            <button type="button" id="sampleBtn" class="tool">Sample</button>
+            <button type="button" id="copyInputBtn" class="tool">Copy</button>
+            <button type="button" id="clearInputBtn" class="tool">Clear</button>
+            <input type="file" id="fileInput" accept=".json,application/json,text/plain" hidden>
+          </div>
+        </div>
+        <div class="editor" id="editor">
+          <div class="gutter" id="inGutter" aria-hidden="true">1</div>
+          <textarea id="input" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="JSON input"
+            placeholder="{&#10;  &quot;name&quot;: &quot;JSONIQ&quot;,&#10;  &quot;paste&quot;: &quot;your JSON here&quot;&#10;}&#10;&#10;Paste, drop a .json file, or press Sample."></textarea>
+        </div>
+        <div class="panel-foot"><span id="charCount">0 characters · 1 line</span></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2 id="outputTitle">Output</h2>
+          <div class="tools" id="outputTools">
+            <button type="button" id="copyOutputBtn" class="tool" disabled>Copy</button>
+            <button type="button" id="downloadBtn" class="tool" disabled>Download</button>
+          </div>
+        </div>
+        <div class="output-body">
+          <div id="emptyState" class="empty">
+            <p class="empty-title" id="emptyTitle">Nothing to show yet</p>
+            <p id="emptyText">Paste JSON on the left and press Format JSON. Valid JSON is formatted automatically.</p>
+          </div>
+          <div id="codeView" class="codeview" hidden tabindex="0" aria-label="Formatted JSON output">
+            <div class="gutter" id="outGutter" aria-hidden="true"></div>
+            <pre class="code" id="outCode"></pre>
+          </div>
+          <div id="validationView" class="empty validation" hidden>
+            <p class="empty-title" id="validTitle"></p>
+            <p id="validText"></p>
+          </div>
+        </div>
+        <div class="panel-foot"><span>Ctrl + Shift + C copies the output</span></div>
+      </div>
+    </section>
+
+    <section id="errorReport" class="report error" aria-labelledby="errTitle" hidden>
+      <div class="report-head">
+        <h2 id="errTitle">Invalid JSON</h2>
+        <button type="button" id="jumpBtn" class="btn small">Go to error</button>
+      </div>
+      <p class="label">Reported by the parser</p>
+      <dl class="facts">
+        <div><dt>Error type</dt><dd id="errType"></dd></div>
+        <div><dt>Location</dt><dd id="errLocation"></dd></div>
+        <div><dt>Message</dt><dd id="errMessage"></dd></div>
+      </dl>
+      <div id="errCode" class="codeblock" aria-label="Line with the error"></div>
+      <div id="errHint" class="hint" hidden>
+        <p class="label">Suggestion (a guess, not confirmed by the parser)</p>
+        <p id="errHintText"></p>
+      </div>
+    </section>
+
+    <section id="warnings" class="report warn" aria-labelledby="warnTitle" hidden>
+      <h2 id="warnTitle">Notes</h2>
+      <ul id="warningList"></ul>
+    </section>
+
+    <section class="stats" aria-label="JSON statistics">
+      <dl>
+        <div><dt>Characters</dt><dd id="statChars">0</dd></div>
+        <div><dt>Lines</dt><dd id="statLines">1</dd></div>
+        <div><dt>Objects</dt><dd id="statObjects">–</dd></div>
+        <div><dt>Arrays</dt><dd id="statArrays">–</dd></div>
+        <div><dt>Keys</dt><dd id="statKeys">–</dd></div>
+        <div><dt>Depth</dt><dd id="statDepth">–</dd></div>
+        <div><dt>Size</dt><dd id="statSize">–</dd></div>
+      </dl>
+    </section>
+
+    <section id="about" class="about" aria-labelledby="aboutTitle">
+      <h2 id="aboutTitle">About JSONIQ</h2>
+      <p>JSONIQ formats, validates and minifies JSON, and tells you exactly where invalid JSON goes wrong. Every result comes from Python’s own <code>json</code> parser. When it rejects your input, JSONIQ shows the parser’s line, column and message, then adds a clearly labelled suggestion for common mistakes.</p>
+      <p>Your JSON is processed in memory for each request and is never stored or logged. Your input is never changed unless you copy or download the output. Key order is preserved unless you turn on Sort keys.</p>
+      <h2>Paste the chaos. Get the clarity.</h2>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <section class="creator" aria-labelledby="creatorLine">
+        <div class="monogram" aria-hidden="true">JR</div>
+        <div class="creator-main">
+          <h2 class="creator-name">JYOTI RANJAN ROUT</h2>
+          <p class="creator-role">CSE Student | Exploring AI, Technology &amp; Product Building | Python Developer</p>
+        </div>
+        <ul class="creator-links">
+          <li><a href="https://www.instagram.com/theviratvision018/" target="_blank" rel="noopener noreferrer"><svg width="18" height="18"><use href="#i-instagram"/></svg>Instagram</a></li>
+          <li><a href="https://github.com/Jyoti-Ranjan-Rout" target="_blank" rel="noopener noreferrer"><svg width="18" height="18"><use href="#i-github"/></svg>GitHub</a></li>
+        </ul>
+      </section>
+      <div class="footer-bar">
+        <span class="made-in">Made in India</span>
+        <span>© 2026 JSONIQ. All rights reserved.</span>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
